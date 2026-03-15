@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AR Pohon Kecrutan</title>
+
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
+
+    <style>
+        /* Reset & Base Styles */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: transparent;
+        }
+
+        /* Modern UI Card */
+        .info-card {
+            display: none;
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            width: 85%;
+            max-width: 350px;
+            text-align: left;
+            box-sizing: border-box;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .info-card h2 {
+            margin: 0 0 4px 0;
+            font-size: 1.25rem;
+            color: #1a1a1a;
+        }
+
+        .info-card h4 {
+            margin: 0 0 12px 0;
+            font-size: 0.9rem;
+            color: #666;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .info-card p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #4a4a4a;
+            line-height: 1.5;
+            text-align: justify;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="info-card" class="info-card">
+        <h2>🌳 Pohon Kecrutan</h2>
+        <h4>Spathodea campanulata</h4>
+        <p>Pohon peneduh berbunga indah. Kuncup bunganya dapat menyimpan air dan sering digunakan sebagai mainan semprotan (kecrutan) oleh anak-anak.</p>
+    </div>
+
+    <a-scene 
+        mindar-image="imageTargetSrc: ./targets.mind;" 
+        color-space="sRGB" 
+        renderer="colorManagement: true, physicallyCorrectLights: true" 
+        vr-mode-ui="enabled: false" 
+        device-orientation-ui="enabled: false">
+        
+        <a-light type="ambient" color="#ffffff" intensity="0.8"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="0.5" position="1 1 1"></a-light>
+
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+        <a-entity mindar-image-target="targetIndex: 0" id="target-pohon">
+            <a-gltf-model 
+                src="./pohon.glb" 
+                rotation="0 0 0" 
+                position="0 -0.2 0" 
+                scale="0.05 0.05 0.05" 
+                animation="property: rotation; to: 0 360 0; dur: 10000; easing: linear; loop: true">
+            </a-gltf-model>
+        </a-entity>
+    </a-scene>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const targetPohon = document.querySelector('#target-pohon');
+            const infoCard = document.querySelector('#info-card');
+
+            // Munculkan UI Info Card ketika gambar terdeteksi
+            targetPohon.addEventListener('targetFound', () => {
+                infoCard.style.display = 'block';
+            });
+
+            // Sembunyikan UI Info Card ketika gambar hilang dari kamera
+            targetPohon.addEventListener('targetLost', () => {
+                infoCard.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
