@@ -66,6 +66,41 @@
             line-height: 1.5;
             text-align: justify;
         }
+
+        .info-card .manfaat {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-left: 4px solid #43a047;
+            border-radius: 8px;
+        }
+
+        .info-card .manfaat h5 {
+            margin: 0 0 6px 0;
+            font-size: 0.85rem;
+            color: #2e7d32;
+            font-weight: 700;
+        }
+
+        .info-card .manfaat ul {
+            margin: 0;
+            padding-left: 18px;
+            list-style: none;
+        }
+
+        .info-card .manfaat ul li {
+            font-size: 0.8rem;
+            color: #33691e;
+            line-height: 1.6;
+            position: relative;
+            padding-left: 4px;
+        }
+
+        .info-card .manfaat ul li::before {
+            content: '🌿';
+            position: absolute;
+            left: -18px;
+        }
     </style>
 </head>
 <body>
@@ -74,7 +109,20 @@
         <h2>🌳 Pohon Kecrutan</h2>
         <h4>Spathodea campanulata</h4>
         <p>Pohon peneduh berbunga indah. Kuncup bunganya dapat menyimpan air dan sering digunakan sebagai mainan semprotan (kecrutan) oleh anak-anak.</p>
+        <div class="manfaat">
+            <h5>🌱 Manfaat Pohon Kecrutan</h5>
+            <ul>
+                <li>Sebagai pohon peneduh di taman dan tepi jalan</li>
+                <li>Bunga digunakan sebagai mainan tradisional anak-anak</li>
+                <li>Menyerap polusi udara dan menghasilkan oksigen</li>
+                <li>Daun dan kulit kayu dimanfaatkan dalam pengobatan tradisional</li>
+                <li>Menjadi habitat bagi burung dan serangga penyerbuk</li>
+            </ul>
+        </div>
     </div>
+
+    <!-- Background Music -->
+    <audio id="bg-music" src="./lagu.mp3" loop preload="auto"></audio>
 
     <a-scene 
         mindar-image="imageTargetSrc: ./targets.mind;" 
@@ -103,15 +151,21 @@
         document.addEventListener('DOMContentLoaded', () => {
             const targetPohon = document.querySelector('#target-pohon');
             const infoCard = document.querySelector('#info-card');
+            const bgMusic = document.querySelector('#bg-music');
 
-            // Munculkan UI Info Card ketika gambar terdeteksi
+            // Set volume backsound
+            bgMusic.volume = 0.4;
+
+            // Munculkan UI Info Card dan mainkan musik ketika gambar terdeteksi
             targetPohon.addEventListener('targetFound', () => {
                 infoCard.style.display = 'block';
+                bgMusic.play().catch(err => console.log('Audio play error:', err));
             });
 
-            // Sembunyikan UI Info Card ketika gambar hilang dari kamera
+            // Sembunyikan UI Info Card dan pause musik ketika gambar hilang dari kamera
             targetPohon.addEventListener('targetLost', () => {
                 infoCard.style.display = 'none';
+                bgMusic.pause();
             });
         });
     </script>
