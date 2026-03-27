@@ -25,19 +25,43 @@
         .info-card {
             display: none;
             position: absolute;
-            bottom: 30px;
+            bottom: 12px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 999;
-            background-color: #ffffff;
-            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 16px;
             border-radius: 16px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
             width: 85%;
             max-width: 350px;
+            max-height: 40vh;
+            overflow-y: auto;
             text-align: left;
             box-sizing: border-box;
             animation: slideUp 0.3s ease-out;
+        }
+
+        /* Responsive: compact on small screens */
+        @media (max-height: 700px) {
+            .info-card {
+                max-height: 35vh;
+                padding: 12px;
+                bottom: 8px;
+            }
+            .info-card h2 { font-size: 1.05rem; }
+            .info-card h4 { font-size: 0.8rem; margin-bottom: 6px; }
+            .info-card p { font-size: 0.78rem; }
+        }
+
+        @media (max-height: 550px) {
+            .info-card {
+                max-height: 30vh;
+                padding: 10px;
+                bottom: 5px;
+            }
         }
 
         @keyframes slideUp {
@@ -52,7 +76,7 @@
         }
 
         .info-card h4 {
-            margin: 0 0 12px 0;
+            margin: 0 0 10px 0;
             font-size: 0.9rem;
             color: #666;
             font-style: italic;
@@ -67,12 +91,59 @@
             text-align: justify;
         }
 
-        .info-card .manfaat {
+        /* Manfaat Toggle Button */
+        .manfaat-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             margin-top: 12px;
+            padding: 10px 16px;
+            width: 100%;
+            border: 2px solid #43a047;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 10px;
+            color: #2e7d32;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .manfaat-toggle:active {
+            transform: scale(0.97);
+            background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+        }
+
+        .manfaat-toggle .toggle-icon {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 0.7rem;
+        }
+
+        .manfaat-toggle.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Manfaat Content */
+        .manfaat {
+            margin-top: 10px;
             padding: 10px 12px;
             background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
             border-left: 4px solid #43a047;
             border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .manfaat.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .info-card .manfaat h5 {
@@ -109,7 +180,11 @@
         <h2>🌳 Pohon Kecrutan</h2>
         <h4>Spathodea campanulata</h4>
         <p>Pohon peneduh berbunga indah. Kuncup bunganya dapat menyimpan air dan sering digunakan sebagai mainan semprotan (kecrutan) oleh anak-anak.</p>
-        <div class="manfaat">
+        <button class="manfaat-toggle" id="manfaat-toggle" onclick="toggleManfaat()">
+            🌱 Lihat Manfaat Pohon
+            <span class="toggle-icon">▼</span>
+        </button>
+        <div class="manfaat" id="manfaat-content">
             <h5>🌱 Manfaat Pohon Kecrutan</h5>
             <ul>
                 <li>Sebagai pohon peneduh di taman dan tepi jalan</li>
@@ -148,10 +223,29 @@
     </a-scene>
 
     <script>
+        // Toggle Manfaat section
+        function toggleManfaat() {
+            const content = document.getElementById('manfaat-content');
+            const btn = document.getElementById('manfaat-toggle');
+            const isVisible = content.classList.contains('show');
+
+            if (isVisible) {
+                content.classList.remove('show');
+                btn.classList.remove('active');
+                btn.innerHTML = '🌱 Lihat Manfaat Pohon <span class="toggle-icon">▼</span>';
+            } else {
+                content.classList.add('show');
+                btn.classList.add('active');
+                btn.innerHTML = '🌱 Tutup Manfaat Pohon <span class="toggle-icon">▼</span>';
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const targetPohon = document.querySelector('#target-pohon');
             const infoCard = document.querySelector('#info-card');
             const bgMusic = document.querySelector('#bg-music');
+            const manfaatContent = document.getElementById('manfaat-content');
+            const manfaatBtn = document.getElementById('manfaat-toggle');
 
             // Set volume backsound
             bgMusic.volume = 0.4;
@@ -162,9 +256,12 @@
                 bgMusic.play().catch(err => console.log('Audio play error:', err));
             });
 
-            // Sembunyikan UI Info Card dan pause musik ketika gambar hilang dari kamera
+            // Sembunyikan UI Info Card, reset manfaat, dan pause musik
             targetPohon.addEventListener('targetLost', () => {
                 infoCard.style.display = 'none';
+                manfaatContent.classList.remove('show');
+                manfaatBtn.classList.remove('active');
+                manfaatBtn.innerHTML = '🌱 Lihat Manfaat Pohon <span class="toggle-icon">▼</span>';
                 bgMusic.pause();
             });
         });
